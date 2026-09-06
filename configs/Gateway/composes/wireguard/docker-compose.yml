@@ -1,0 +1,25 @@
+services:
+  wireguard:
+    image: lscr.io/linuxserver/wireguard:latest
+    container_name: wireguard
+    cap_add:
+      - NET_ADMIN
+      - SYS_MODULE
+    environment:
+      - PUID=1000
+      - GUID=1000
+      - TZ=Europe/Warsaw
+      - SERVERPORT=51822
+      - PEERS=3
+      - PEERDNS=192.168.0.5
+      - INTERNAL_SUBNET=10.10.10.0
+      - ALLOWEDIPS=0.0.0.0/0
+      - LOG_CONFS=true
+    volumes:
+      - $HOME/data/wireguard/config:/config
+    ports:
+      - 51822:51820/udp
+    sysctls:
+      - net.ipv4.conf.all.src_valid_mark=1
+      - net.ipv4.ip_forward=1
+    restart: unless-stopped

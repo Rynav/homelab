@@ -1,19 +1,25 @@
 # Homelab
 
-### A little background
-I started my homelab journey, when my brother bought me a dell wyse thin-client. I started with simple home-assistant automations. It was a way to learn some sysadmin skills and polish my linux knowledge.
+```
+    |\__/,|   (`\
+  _.|o o  |_   ) )
+-(((---(((--------
+```
+
+All services live under `*.acme.rynav.xyz` domain.
 
 ---
 
 ## Current Setup
 
 | Property | Value |
-|----------|-------|
-| **Host**     | `PVE` |
-| **IP**       | ``192.168.0.58`` |
-| **CPU**       | ``Intel Core i5-9500T`` |
-| **RAM**       | ``2x16 Gb 3200MHz Crucial`` |
-| **Storage**       | ``Lexar NM620 1TB NVMe`` |
+|:----------|-------:|
+| Host | `PVE` |
+| CPU | Ryzen 5 5600H |
+| GPU | RTX 3050 Laptop GPU |
+| RAM | 2x16 Gb Crucial 3200MHz |
+| Disk 1 | 512Gb SK Hynix NVMe |
+| Disk 2 | 256Gb Intel Optane NVMe |
 
 ## Services breakdown
 
@@ -21,20 +27,40 @@ I started my homelab journey, when my brother bought me a dell wyse thin-client.
 
 | ID | Name | OS | IP | CPU | RAM | Storage | Purpose | Config |
 |----|------|----|----|-----|-----|---------|---------|--------|
-| 100 | `Gateway` | Ubuntu 22.04 LTS | `192.168.0.20` | 1 Core | 1 Gb| 32 Gb | Adguard Wireguard | [Gateway](./pve/Gateway)
-| 101 | `Media` | Ubuntu 22.04 LTS | `192.168.0.21` | 6 Cores | 8 Gb | 250 Gb| *Arr stack | [Media](./pve/Media)
-
+| 100 | Gateway | Alpine | `192.168.0.5` | 1 Core | 2 Gb | 32 Gb | Wireguard, Adguard Home, Reverse Proxy | [./configs/Gateway](./configs/Gateway/README.md)
 
 ### Virtual Machines
 
 | ID | Name | OS | IP | CPU | RAM | Storage | Purpose | Config |
 |----|------|----|----|-----|-----|---------|---------|--------|
-| 102 |Coolify| Alpine 3.21.7 | `192.168.0.173` | 6 Cores | 16 Gb | 128 Gb | Coolify PaaS | [Coolify](./pve/Coolify)
-| 103 | dev | Alpine 3.23 | `192.168.0.128` | 1 Core | 4 Gb | 32 Gb | Blank development VM | 
-| 104 | prod | Alpine 3.23 | `192.168.0.129` | 1 Core | 4 Gb | 32 Gb | Blank production VM | 
-| 105 | jenkins-agent | Alpine 3.23 | `192.168.0.74` | 3 Core | 4 Gb | 32 Gb | Jenkins Agent Runner | [jenkins-agent](./pve/jenkins-agent)
 
 
+### Scripts
 
-### Notes
-Every CTs and VMs get a static ip with the `192.168.0.20` DNS server, meaning the `Gateway` CT container needs to start first.
+<details>
+<summary>Provision new Alpine CT.</summary>
+
+## This script provisions new Alpine CTs, by installing required packages, adding users and users to groups.
+### This needs to be ran as root.
+Requirements: curl
+
+[./scripts/provision-alpine.sh](./scripts/provision-alpine.sh)
+
+```
+curl -fsSL https://raw.githubusercontent.com/Rynav/homelab/refs/heads/rework/scripts/provision-alpine.sh -o provision-alpine.sh && sh provision-alpine.sh
+```
+
+What does this script do:
+1. Enabled community repos.
+2. Updates packages.
+3. Adds: `sudo`, `docker`, `docker-compose`, `vim`, `wget`, `git`.
+4. Modifies `/etc/sudoers` and uncomments `%wheel ALL=(ALL:ALL) ALL`.
+5. Creates a new user `admin` if it doesn't exists and asks for the password.
+6. Adds said user to the `wheel` and `docker` groups.
+7. Adds docker to the default rc-service level so it autoruns on system boot and starts the docker.
+8. Checks if sshd exists, if not, downloads it and sets the run level to default. If it exists, starts it if its down.
+9. Downloads my public ssh keys from `https://github.com/rynav.keys` and appends them to the authorized_keys.
+10. Downloads a motd script that display simple system insights.
+
+
+</details>

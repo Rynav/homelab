@@ -1,0 +1,13 @@
+services:
+  nginxproxymanager:
+    image: 'jc21/nginx-proxy-manager'
+    restart: unless-stopped
+    ports:
+      - 80:80
+      - 443:443
+      - 81:81
+    environment:
+      TZ: "Europe/Warsaw"
+    volumes:
+      - $HOME/data/npm/data:/data
+      - $HOME/data/npm/letsencrypt:/etc/letsencrypt
